@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Cadastro de Alunos</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+    <div class="container">
+        <span class="etiqueta">SISTEMA ESCOLAR</span>
+        <h1>Cadastro de Alunos</h1>
+        <p>Cadastre e gerencie os alunos de forma simples.</p>
+    </div>
+</header>
+
+<main class="container">
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+        {% if mensagens %}
+            {% for categoria, mensagem in mensagens %}
+                <div class="mensagem {{ categoria }}">{{ mensagem }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <section class="painel">
+        <h2>Novo aluno</h2>
+        <form action="{{ url_for('cadastrar') }}" method="post" class="formulario">
+            <label>Nome completo *
+                <input type="text" name="nome" placeholder="Digite o nome do aluno" required maxlength="120">
+            </label>
+            <label>Idade *
+                <input type="number" name="idade" placeholder="Ex.: 17" min="1" max="120" required>
+            </label>
+            <label>Turma *
+                <input type="text" name="turma" placeholder="Ex.: 3º Técnico" required maxlength="40">
+            </label>
+            <label>E-mail
+                <input type="email" name="email" placeholder="aluno@email.com" maxlength="120">
+            </label>
+            <button type="submit">Cadastrar aluno</button>
+        </form>
+    </section>
+
+    <section class="registros">
+        <div class="cabecalho-lista">
+            <h2>Alunos cadastrados</h2>
+            <span>{{ alunos|length }} aluno(s)</span>
+        </div>
+
+        {% if alunos %}
+        <div class="tabela-wrap">
+            <table>
+                <thead>
+                    <tr><th>Nome</th><th>Idade</th><th>Turma</th><th>E-mail</th><th>Ações</th></tr>
+                </thead>
+                <tbody>
+                {% for aluno in alunos %}
+                    <tr>
+                        <td>{{ aluno.nome }}</td>
+                        <td>{{ aluno.idade }}</td>
+                        <td>{{ aluno.turma }}</td>
+                        <td>{{ aluno.email or "—" }}</td>
+                        <td class="acoes">
+                            <details>
+                                <summary>Editar</summary>
+                                <form action="{{ url_for('editar', aluno_id=aluno.id) }}" method="post" class="editar-form">
+                                    <input name="nome" value="{{ aluno.nome }}" required aria-label="Nome">
+                                    <input name="idade" type="number" min="1" max="120" value="{{ aluno.idade }}" required aria-label="Idade">
+                                    <input name="turma" value="{{ aluno.turma }}" required aria-label="Turma">
+                                    <input name="email" type="email" value="{{ aluno.email or '' }}" aria-label="E-mail">
+                                    <button type="submit">Salvar</button>
+                                </form>
+                            </details>
+                            <form action="{{ url_for('excluir', aluno_id=aluno.id) }}" method="post" onsubmit="return confirm('Tem certeza que deseja excluir este aluno?')">
+                                <button class="botao-excluir" type="submit">Excluir</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <div class="vazio">Nenhum aluno cadastrado ainda. Use o formulário acima para adicionar o primeiro.</div>
+        {% endif %}
+    </section>
+</main>
+
+<footer>Projeto escolar · Python, Flask e MySQL</footer>
+</body>
+</html>
